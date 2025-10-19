@@ -72,12 +72,13 @@ int main(void)
     while(1) {
         gpio_bit_write(GPIOA, GPIO_PIN_1, GPIO_PIN_1_STATE);
         GPIO_PIN_1_STATE = (GPIO_PIN_1_STATE == RESET) ? SET : RESET;
+        printf("gpio state: %d\r\n", GPIO_PIN_1_STATE);
         delay_1ms(200);
     }
 }
 
 /* retarget the C library printf function to the USART */
-int fputc(int ch, FILE *f)
+int __io_putchar(int ch)
 {
     usart_data_transmit(USART0, (uint8_t)ch);
     while(RESET == usart_flag_get(USART0, USART_FLAG_TBE));
