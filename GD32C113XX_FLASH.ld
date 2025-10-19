@@ -2,21 +2,21 @@
 ******************************************************************************
 **
 
-**  File        : LinkerScript.ld
+**  File        : GD32C113XX_FLASH.ld
 **
-**  Author		: STM32CubeMX
+**  Author		: Modified for GD32C113CBT6
 **
-**  Abstract    : Linker script for STM32F103C8Tx series
-**                64Kbytes FLASH and 20Kbytes RAM
+**  Abstract    : Linker script for GD32C113CBT6 series
+**                128Kbytes FLASH and 32Kbytes RAM
 **
 **                Set heap size, stack size and stack location according
 **                to application requirements.
 **
 **                Set memory bank area and size if external memory is used.
 **
-**  Target      : STMicroelectronics STM32
+**  Target      : GigaDevice GD32C113CBT6 (ARM Cortex-M4)
 **
-**  Distribution: The file is distributed “as is,” without any warranty
+**  Distribution: The file is distributed "as is," without any warranty
 **                of any kind.
 **
 *****************************************************************************
@@ -55,8 +55,8 @@ ENTRY(Reset_Handler)
 /* Specify the memory areas */
 MEMORY
 {
-RAM (xrw)      : ORIGIN = 0x20000000, LENGTH = 20K
-FLASH (rx)      : ORIGIN = 0x8000000, LENGTH = 64K
+RAM (xrw)      : ORIGIN = 0x20000000, LENGTH = 32K
+FLASH (rx)      : ORIGIN = 0x8000000, LENGTH = 128K
 }
 
 /* Highest address of the user mode stack */
