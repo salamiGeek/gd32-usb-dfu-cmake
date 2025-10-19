@@ -1,12 +1,12 @@
 /*!
-    \file    main.c
-    \brief   USART printf
+    \file    app.c
+    \brief   USB main routine for HID device(USB keyboard)
 
     \version 2025-08-08, V1.5.0, firmware for GD32C11x
 */
 
 /*
-    Copyright (c) 2025, GigaDevice Semiconductor Inc.
+    Copyright (c) 2025, GigaDevice Semiconductor Inc. 
 
     Redistribution and use in source and binary forms, with or without modification, 
 are permitted provided that the following conditions are met:
@@ -32,55 +32,76 @@ ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSI
 OF SUCH DAMAGE.
 */
 
-#include "gd32c11x.h"
-#include <stdio.h>
+#include "dfu_core.h"
+#include "drv_usb_hw.h"
+#include "gd32c11x_gpio.h"
 #include "systick.h"
 
+usb_core_driver usb_dfu_dev;
+
+#define SRAM_SIZE  REG16(0x1ffff7e2)*1024
+#define SRAM_START_ADDRESS  SRAM_BASE
+#define SRAM_END_ADDRESS    SRAM_BASE+SRAM_SIZE
+
+static void init_led(void) {
+
+    rcu_periph_clock_enable(RCU_GPIOA);
+    gpio_init(GPIOA, GPIO_MODE_OUT_PP, GPIO_OSPEED_50MHZ, GPIO_PIN_1);
+    gpio_init(GPIOA, GPIO_MODE_OUT_PP, GPIO_OSPEED_50MHZ, GPIO_PIN_2);
+}
+
 /*!
-    \brief      main function
+    \brief      main routine will construct a USB DFU device
     \param[in]  none
     \param[out] none
     \retval     none
 */
 int main(void)
 {
-    systick_config();
-    /* enable GPIO clock */
-    rcu_periph_clock_enable(RCU_GPIOA);
+    app_func application;
+    uint32_t app_addr;
+    uint32_t sram_sect = REG32(APP_LOADED_ADDR);
 
-    gpio_init(GPIOA, GPIO_MODE_OUT_PP, GPIO_OSPEED_10MHZ, GPIO_PIN_1);
-    gpio_init(GPIOA, GPIO_MODE_OUT_PP, GPIO_OSPEED_10MHZ, GPIO_PIN_2);
+    /* configure tamper key to run firmware */
+    gd_eval_key_init(KEY_TAMPER, KEY_MODE_GPIO);
 
-    /* enable USART clock */
-    rcu_periph_clock_enable(RCU_USART0);
+    if(1U == gd_eval_key_state_get(KEY_TAMPER)){
+        /* test if user code is programmed starting from address 0x08008000 */
+        if ((sram_sect > SRAM_START_ADDRESS)&&((sram_sect < SRAM_END_ADDRESS))) {
+            app_addr = *(__IO uint32_t*) (APP_LOADED_ADDR + 4U);
+            application = (app_func) app_addr;
 
-    /* connect port to USARTx_Tx */
-    gpio_init(GPIOA, GPIO_MODE_AF_PP, GPIO_OSPEED_50MHZ, GPIO_PIN_9);
+            /* initialize user application's stack pointer */
+            __set_MSP(*(__IO uint32_t*) APP_LOADED_ADDR);
 
-    /* connect port to USARTx_Rx */
-    gpio_init(GPIOA, GPIO_MODE_IN_FLOATING, GPIO_OSPEED_50MHZ, GPIO_PIN_10);
-
-    /* USART configure */
-    usart_deinit(USART0);
-    usart_baudrate_set(USART0, 115200U);
-    usart_receive_config(USART0, USART_RECEIVE_ENABLE);
-    usart_transmit_config(USART0, USART_TRANSMIT_ENABLE);
-    usart_enable(USART0);
-
-    printf("\n\ra usart transmit test example!\n\r");
-    uint8_t GPIO_PIN_1_STATE = RESET;
-    while(1) {
-        gpio_bit_write(GPIOA, GPIO_PIN_1, GPIO_PIN_1_STATE);
-        GPIO_PIN_1_STATE = (GPIO_PIN_1_STATE == RESET) ? SET : RESET;
-        printf("gpio state: %d\r\n", GPIO_PIN_1_STATE);
-        delay_1ms(200);
+            /* jump to user application */
+            application();
+        }
     }
-}
 
-/* retarget the C library printf function to the USART */
-int __io_putchar(int ch)
-{
-    usart_data_transmit(USART0, (uint8_t)ch);
-    while(RESET == usart_flag_get(USART0, USART_FLAG_TBE));
-    return ch;
+    systick_config();
+    usb_rcu_config();
+
+    usb_timer_init();
+
+    /* USB device stack configuration */
+    usbd_init(&usb_dfu_dev, &dfu_desc, &dfu_class);
+
+    usb_intr_config();
+
+    init_led();
+
+    /* check whether USB device is enumerated successfully */
+    while(USBD_CONFIGURED != usb_dfu_dev.dev.cur_status) {
+    }
+
+    uint8_t led_state[2] = {0};
+    while(1) {
+        led_state[0] = (led_state[0] == 0) ? 1 : 0;
+        gpio_bit_write(GPIOA, GPIO_PIN_1, led_state[0]);
+        delay_1ms(500);
+        led_state[1] = (led_state[1] == 0) ? 1 : 0;
+        gpio_bit_write(GPIOA, GPIO_PIN_2, led_state[1]);
+        delay_1ms(500);
+    }
 }

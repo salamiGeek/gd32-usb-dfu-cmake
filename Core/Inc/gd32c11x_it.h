@@ -1,12 +1,12 @@
 /*!
     \file    gd32c11x_it.h
     \brief   the header file of the ISR
-    
+
     \version 2025-08-08, V1.5.0, firmware for GD32C11x
 */
 
 /*
-    Copyright (c) 2025, GigaDevice Semiconductor Inc.
+    Copyright (c) 2025, GigaDevice Semiconductor Inc. 
 
     Redistribution and use in source and binary forms, with or without modification, 
 are permitted provided that the following conditions are met:
@@ -54,5 +54,11 @@ void SVC_Handler(void);
 void DebugMon_Handler(void);
 /* this function handles PendSV exception */
 void PendSV_Handler(void);
+/* this function handles TIMER2 interrupt request */
+void TIMER2_IRQHandler(void);
+/* this function handles USB wakeup interrupt request */
+void USBFS_WKUP_IRQHandler(void);
+/* this function handles USBFS global interrupt request */
+void USBFS_IRQHandler(void);
 
 #endif /* GD32C11X_IT_H */

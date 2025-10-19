@@ -1,12 +1,12 @@
 /*!
     \file    gd32c11x_it.c
-    \brief   interrupt service routines
-    
+    \brief   main interrupt service routines
+
     \version 2025-08-08, V1.5.0, firmware for GD32C11x
 */
 
 /*
-    Copyright (c) 2025, GigaDevice Semiconductor Inc.
+    Copyright (c) 2025, GigaDevice Semiconductor Inc. 
 
     Redistribution and use in source and binary forms, with or without modification, 
 are permitted provided that the following conditions are met:
@@ -33,7 +33,12 @@ OF SUCH DAMAGE.
 */
 
 #include "gd32c11x_it.h"
+#include "drv_usbd_int.h"
 #include "systick.h"
+
+extern usb_core_driver usb_dfu_dev;
+extern uint32_t usbfs_prescaler;
+extern void usb_timer_irq(void);
 
 /*!
     \brief      this function handles NMI exception
@@ -139,6 +144,56 @@ void PendSV_Handler(void)
     }
 }
 
+/*!
+    \brief      this function handles timer2 interrupt request
+    \param[in]  none
+    \param[out] none
+    \retval     none
+*/
+void TIMER2_IRQHandler(void)
+{
+    usb_timer_irq();
+}
+
+/*!
+    \brief      this function handles USBFS wakeup interrupt request
+    \param[in]  none
+    \param[out] none
+    \retval     none
+*/
+void USBFS_WKUP_IRQHandler(void)
+{
+   if (usb_dfu_dev.bp.low_power) {
+
+        SystemInit();
+
+        rcu_usb_clock_config(usbfs_prescaler);
+
+        rcu_periph_clock_enable(RCU_USBFS);
+
+        usb_clock_active(&usb_dfu_dev);
+    }
+
+    exti_interrupt_flag_clear(EXTI_18);
+}
+
+/*!
+    \brief      this function handles USBFS global interrupt request
+    \param[in]  none
+    \param[out] none
+    \retval     none
+*/
+void USBFS_IRQHandler(void)
+{
+    usbd_isr(&usb_dfu_dev);
+}
+
+/*!
+    \brief      this function handles SysTick exception
+    \param[in]  none
+    \param[out] none
+    \retval     none
+*/
 void SysTick_Handler(void)
 {
     delay_decrement();
