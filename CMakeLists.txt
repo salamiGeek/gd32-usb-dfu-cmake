@@ -19,7 +19,7 @@ if(NOT CMAKE_BUILD_TYPE)
 endif()
 
 # Set the project name
-set(CMAKE_PROJECT_NAME bootloader_dfu)
+set(CMAKE_PROJECT_NAME gd32-usb-dfu-cmake)
 
 # Enable compile command to ease indexing with e.g. clangd
 # This MUST be set before project() command
