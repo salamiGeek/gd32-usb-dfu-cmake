@@ -1,99 +1,103 @@
 cmake_minimum_required(VERSION 3.22)
 # Enable CMake support for ASM and C languages
 enable_language(C ASM)
-# STM32CubeMX generated symbols (macros)
+# GD32C113CBT6 generated symbols (macros)
 set(MX_Defines_Syms 
-	USE_HAL_DRIVER 
-	STM32F103xB
+	GD32C113
+	GD32C11X_CL
     $<$<CONFIG:Debug>:DEBUG>
 )
 
-# STM32CubeMX generated include paths
+# GD32C113CBT6 generated include paths
+# Core includes
+set(CORE_INCLUDES ${CMAKE_CURRENT_SOURCE_DIR}/../../Core/Inc)
+
+# USB Device includes
+set(USB_DEVICE_INCLUDES ${CMAKE_CURRENT_SOURCE_DIR}/../../USB_DEVICE/dev_firmware_update/inc)
+
+# GD32 Standard Peripheral Library includes
+set(GD32_SPL_INCLUDES ${CMAKE_CURRENT_SOURCE_DIR}/../../Drivers/GD32C11x_standard_peripheral/Include)
+
+# GD32 USB Library includes
+set(GD32_USB_INCLUDES 
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Middlewares/GD32C11x_usbfs_library/device/class/dfu/inc
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Middlewares/GD32C11x_usbfs_library/device/core/inc
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Middlewares/GD32C11x_usbfs_library/ustd/common/inc
+)
+
+# CMSIS includes
+set(CMSIS_INCLUDES 
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Drivers/CMSIS
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Drivers/CMSIS/GD/GD32C11x/Include
+)
+
+# Combine all include directories
 set(MX_Include_Dirs
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Core/Inc
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../USB_DEVICE/App
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../USB_DEVICE/Target
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Drivers/STM32F1xx_HAL_Driver/Inc
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Drivers/STM32F1xx_HAL_Driver/Inc/Legacy
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Middlewares/ST/STM32_USB_Device_Library/Core/Inc
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Inc
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Drivers/CMSIS/Device/ST/STM32F1xx/Include
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Drivers/CMSIS/Include
+    ${CORE_INCLUDES}
+    ${USB_DEVICE_INCLUDES}
+    ${GD32_SPL_INCLUDES}
+    ${GD32_USB_INCLUDES}
+    ${CMSIS_INCLUDES}
 )
 
-# STM32CubeMX generated application sources
-set(MX_Application_Src
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../USB_DEVICE/Target/usbd_conf.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../USB_DEVICE/App/usb_device.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../USB_DEVICE/App/usbd_desc.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../USB_DEVICE/App/usbd_cdc_if.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Core/Src/main.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Core/Src/gpio.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Core/Src/stm32f1xx_it.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Core/Src/stm32f1xx_hal_msp.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Core/Src/sysmem.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Core/Src/syscalls.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../startup_gd32c113xb.s
+# GD32C113CBT6 generated source files
+# Core application sources
+file(GLOB CORE_SOURCES 
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Core/Src/*.c
 )
 
-# STM32 HAL/LL Drivers
-set(STM32_Drivers_Src
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Core/Src/system_stm32f1xx.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_gpio_ex.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_pcd.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_pcd_ex.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_ll_usb.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_rcc.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_rcc_ex.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_gpio.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_dma.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_cortex.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_pwr.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_flash.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_flash_ex.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Drivers/STM32F1xx_HAL_Driver/Src/stm32f1xx_hal_exti.c
+# USB Device sources
+file(GLOB USB_DEVICE_SOURCES 
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../USB_DEVICE/dev_firmware_update/src/*.c
 )
 
-# Drivers Midllewares
+# GD32 Standard Peripheral Library sources
+file(GLOB GD32_SPL_SOURCES 
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Drivers/GD32C11x_standard_peripheral/Source/*.c
+)
 
+# GD32 USB Library sources
+file(GLOB_RECURSE GD32_USB_SOURCES 
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Middlewares/GD32C11x_usbfs_library/device/core/src/*.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Middlewares/GD32C11x_usbfs_library/device/class/dfu/src/*.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Middlewares/GD32C11x_usbfs_library/ustd/common/src/*.c
+)
 
-set(USB_Device_Library_Src
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Middlewares/ST/STM32_USB_Device_Library/Core/Src/usbd_core.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Middlewares/ST/STM32_USB_Device_Library/Core/Src/usbd_ctlreq.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Middlewares/ST/STM32_USB_Device_Library/Core/Src/usbd_ioreq.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../Middlewares/ST/STM32_USB_Device_Library/Class/CDC/Src/usbd_cdc.c
+# CMSIS system source
+file(GLOB CMSIS_SOURCES 
+    ${CMAKE_CURRENT_SOURCE_DIR}/../../Drivers/CMSIS/GD/GD32C11x/Source/system_gd32c11x.c
+)
+
+# Startup file
+set(STARTUP_FILE ${CMAKE_CURRENT_SOURCE_DIR}/../../Drivers/CMSIS/GD/GD32C11x/Source/GCC/startup_gd32c113xb.s)
+
+# Combine all sources
+set(MX_Sources
+    ${CORE_SOURCES}
+    # ${USB_DEVICE_SOURCES}
+    ${GD32_SPL_SOURCES}
+    ${GD32_USB_SOURCES}
+    ${CMSIS_SOURCES}
+    ${STARTUP_FILE}
 )
 
 # Link directories setup
 set(MX_LINK_DIRS
+    
+)
 
-)
-# Project static libraries
-set(MX_LINK_LIBS 
-    STM32_Drivers
+# Link libraries setup
+set(MX_LINK_LIBS
     ${TOOLCHAIN_LINK_LIBRARIES}
-    USB_Device_Library
-	
 )
+
 # Interface library for includes and symbols
 add_library(stm32cubemx INTERFACE)
 target_include_directories(stm32cubemx INTERFACE ${MX_Include_Dirs})
 target_compile_definitions(stm32cubemx INTERFACE ${MX_Defines_Syms})
 
-# Create STM32_Drivers static library
-add_library(STM32_Drivers OBJECT)
-target_sources(STM32_Drivers PRIVATE ${STM32_Drivers_Src})
-target_link_libraries(STM32_Drivers PUBLIC stm32cubemx)
-
-
-# Create USB_Device_Library static library
-add_library(USB_Device_Library OBJECT)
-target_sources(USB_Device_Library PRIVATE ${USB_Device_Library_Src})
-target_link_libraries(USB_Device_Library PUBLIC stm32cubemx)
-
-# Add STM32CubeMX generated application sources to the project
-target_sources(${CMAKE_PROJECT_NAME} PRIVATE ${MX_Application_Src})
+# Add GD32C113CBT6 generated sources to the project
+target_sources(${CMAKE_PROJECT_NAME} PRIVATE ${MX_Sources})
 
 # Link directories setup
 target_link_directories(${CMAKE_PROJECT_NAME} PRIVATE ${MX_LINK_DIRS})
